@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pelajaran Nazeya</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Comic Sans MS',sans-serif;
+}
+
+body{
+background:#FFDAB9;
+min-height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+padding:20px;
+}
+
+.container{
+width:100%;
+max-width:700px;
+background:white;
+border-radius:30px;
+padding:30px;
+text-align:center;
+box-shadow:0 10px 30px rgba(0,0,0,.15);
+}
+
+.logo{
+font-size:80px;
+animation:bounce 2s infinite;
+}
+
+h1{
+color:#ff7f50;
+margin-bottom:10px;
+}
+
+.subtitle{
+font-size:24px;
+color:#666;
+margin-bottom:20px;
+}
+
+.btn{
+background:#ffb38a;
+color:white;
+border:none;
+padding:15px 25px;
+font-size:20px;
+border-radius:20px;
+cursor:pointer;
+transition:.3s;
+}
+
+.btn:hover{
+background:#ff9966;
+transform:scale(1.05);
+}
+
+.question{
+font-size:30px;
+color:#444;
+margin:20px 0;
+font-weight:bold;
+}
+
+.answer{
+display:block;
+width:100%;
+padding:18px;
+margin:10px 0;
+border:none;
+border-radius:15px;
+background:#ffe0cc;
+font-size:22px;
+cursor:pointer;
+transition:.3s;
+}
+
+.answer:hover{
+background:#ffd0b0;
+}
+
+.correct{
+background:#4CAF50 !important;
+color:white;
+}
+
+.wrong{
+background:#F44336 !important;
+color:white;
+}
+
+#quizScreen,
+#resultScreen{
+display:none;
+}
+
+.score{
+font-size:40px;
+color:#ff7f50;
+margin:20px 0;
+}
+
+@keyframes bounce{
+0%,100%{
+transform:translateY(0);
+}
+50%{
+transform:translateY(-10px);
+}
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<!-- BERANDA -->
+<div id="homeScreen">
+
+<div class="logo">🧸🌈⭐</div>
+
+<h1>Pelajaran Nazeya</h1>
+
+<div class="subtitle">
+Mari Belajar Zeze
+</div>
+
+<button class="btn" onclick="startQuiz()">
+Mulai Belajar
+</button>
+
+</div>
+
+<!-- QUIZ -->
+<div id="quizScreen">
+
+<h1>Pelajaran Nazeya</h1>
+
+<div id="question" class="question"></div>
+
+<div id="answers"></div>
+
+</div>
+
+<!-- HASIL -->
+<div id="resultScreen">
+
+<div class="logo">🏆🎉⭐</div>
+
+<h1>Hebat Zeze!</h1>
+
+<div id="finalScore" class="score"></div>
+
+<button class="btn" onclick="location.reload()">
+Main Lagi
+</button>
+
+</div>
+
+</div>
+
+<script>
+
+const questions = [
+
+{
+question:"Warna pisang adalah?",
+answers:["Merah","Kuning","Biru"],
+correct:1
+},
+
+{
+question:"Warna rumput adalah?",
+answers:["Hijau","Hitam","Pink"],
+correct:0
+},
+
+{
+question:"Benda untuk duduk?",
+answers:["Kursi","Apel","Bola"],
+correct:0
+},
+
+{
+question:"Warna langit?",
+answers:["Biru","Merah","Coklat"],
+correct:0
+},
+
+{
+question:"Buah berwarna merah?",
+answers:["Tomat","Kursi","Buku"],
+correct:0
+},
+
+{
+question:"Warna wortel?",
+answers:["Oranye","Hitam","Biru"],
+correct:0
+},
+
+{
+question:"Benda untuk membaca?",
+answers:["Buku","Sepatu","Sendok"],
+correct:0
+},
+
+{
+question:"Warna daun?",
+answers:["Hijau","Merah","Putih"],
+correct:0
+},
+
+{
+question:"Benda untuk minum?",
+answers:["Gelas","Pensil","Bola"],
+correct:0
+},
+
+{
+question:"Warna matahari?",
+answers:["Kuning","Ungu","Hitam"],
+correct:0
+},
+
+{
+question:"Benda untuk menulis?",
+answers:["Pensil","Topi","Apel"],
+correct:0
+},
+
+{
+question:"Warna apel merah?",
+answers:["Merah","Biru","Hijau"],
+correct:0
+},
+
+{
+question:"Benda untuk bermain?",
+answers:["Bola","Meja","Buku"],
+correct:0
+},
+
+{
+question:"Warna awan?",
+answers:["Putih","Hitam","Ungu"],
+correct:0
+},
+
+{
+question:"Benda dipakai di kepala?",
+answers:["Topi","Gelas","Pensil"],
+correct:0
+},
+
+{
+question:"Warna cokelat?",
+answers:["Coklat","Biru","Hijau"],
+correct:0
+},
+
+{
+question:"Benda untuk makan sup?",
+answers:["Sendok","Buku","Bola"],
+correct:0
+},
+
+{
+question:"Warna jeruk?",
+answers:["Oranye","Hitam","Putih"],
+correct:0
+},
+
+{
+question:"Benda untuk menggambar?",
+answers:["Krayon","Sepatu","Meja"],
+correct:0
+},
+
+{
+question:"Warna bunga matahari?",
+answers:["Kuning","Biru","Hitam"],
+correct:0
+}
+
+];
+
+let currentQuestion = 0;
+let score = 0;
+
+const questionEl =
+document.getElementById("question");
+
+const answersEl =
+document.getElementById("answers");
+
+function speakTwice(text){
+
+speechSynthesis.cancel();
+
+let count = 0;
+
+function speak(){
+
+const utter =
+new SpeechSynthesisUtterance(text);
+
+utter.lang = "id-ID";
+utter.rate = 0.9;
+utter.pitch = 1.4;
+
+utter.onend = () => {
+
+count++;
+
+if(count < 2){
+speak();
+}
+
+};
+
+speechSynthesis.speak(utter);
+
+}
+
+speak();
+
+}
+
+function startQuiz(){
+
+document.getElementById("homeScreen")
+.style.display="none";
+
+document.getElementById("quizScreen")
+.style.display="block";
+
+showQuestion();
+
+}
+
+function showQuestion(){
+
+answersEl.innerHTML="";
+
+const q =
+questions[currentQuestion];
+
+questionEl.innerHTML =
+(currentQuestion+1)+". "+q.question;
+
+speakTwice(q.question);
+
+q.answers.forEach((answer,index)=>{
+
+const btn =
+document.createElement("button");
+
+btn.innerHTML = answer;
+btn.className = "answer";
+
+btn.onclick = () =>
+selectAnswer(index);
+
+answersEl.appendChild(btn);
+
+});
+
+}
+
+function selectAnswer(index){
+
+const q =
+questions[currentQuestion];
+
+const buttons =
+document.querySelectorAll(".answer");
+
+buttons.forEach(btn=>{
+btn.disabled=true;
+});
+
+if(index === q.correct){
+
+buttons[index]
+.classList.add("correct");
+
+score++;
+
+}else{
+
+buttons[index]
+.classList.add("wrong");
+
+buttons[q.correct]
+.classList.add("correct");
+
+}
+
+setTimeout(()=>{
+
+currentQuestion++;
+
+if(currentQuestion <
+questions.length){
+
+showQuestion();
+
+}else{
+
+showResult();
+
+}
+
+},1200);
+
+}
+
+function showResult(){
+
+document.getElementById("quizScreen")
+.style.display="none";
+
+document.getElementById("resultScreen")
+.style.display="block";
+
+document.getElementById("finalScore")
+.innerHTML =
+"Score " + score +
+" / " + questions.length + " ⭐";
+
+const pesan =
+"Hebat Zeze. Nilai kamu " +
+score + " dari " +
+questions.length;
+
+speakTwice(pesan);
+
+}
+
+</script>
+
+</body>
+</html>
